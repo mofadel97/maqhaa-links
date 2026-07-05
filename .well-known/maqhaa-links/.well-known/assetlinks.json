@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.maqhaa.ahlaweya",
+      "sha256_cert_fingerprints": [
+        "0D:7A:74:9B:EB:08:AC:D0:99:61:CF:B4:CD:80:55:43:20:2E:EF:16:F2:C5:B2:4B:4B:6D:58:7D:B3:8D:E1:5A"
+      ]
+    }
+  }
+]
