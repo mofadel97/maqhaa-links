@@ -18,8 +18,8 @@
       padding: 24px;
     }
     .logo { font-size: 64px; margin-bottom: 16px; }
-    h1 { font-size: 24px; color: #CC0000; margin-bottom: 8px; }
-    p  { color: #aaa; font-size: 15px; text-align: center; margin-bottom: 32px; }
+    h1 { font-size: 24px; color: #CC0000; margin-bottom: 8px; text-align: center; }
+    p  { color: #aaa; font-size: 15px; text-align: center; margin-bottom: 24px; line-height: 1.7; max-width: 380px; }
     .btn {
       display: inline-block;
       background: #CC0000;
@@ -29,21 +29,90 @@
       text-decoration: none;
       font-size: 16px;
       font-weight: bold;
+      border: none;
+      cursor: pointer;
+      text-align: center;
     }
-    .hint { color: #555; font-size: 12px; margin-top: 24px; }
+    .btn-secondary {
+      background: #1A1A1A;
+      border: 1px solid #333;
+      color: #fff;
+      padding: 10px 18px;
+      font-size: 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: bold;
+    }
+    .btn-store {
+      display: inline-block;
+      background: #1E1E1E;
+      border: 1px solid #CC0000;
+      color: #fff;
+      padding: 12px 28px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: bold;
+      margin-top: 12px;
+    }
+    .invite-card {
+      display: none;
+      width: 100%;
+      max-width: 360px;
+      background: #141414;
+      border: 1px solid #2A2A2A;
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .invite-label { color: #aaa; font-size: 13px; margin-bottom: 8px; }
+    .code-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #0A0A0A;
+      border: 1px solid #333;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 10px;
+    }
+    .code-text {
+      font-family: monospace;
+      font-size: 20px;
+      font-weight: bold;
+      letter-spacing: 2px;
+      color: #FFD54F;
+      direction: ltr;
+    }
+    .invite-note { color: #888; font-size: 12px; margin-bottom: 0; line-height: 1.6; }
+    .hint { color: #666; font-size: 12px; margin-top: 20px; }
   </style>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet"/>
 </head>
 <body>
   <div class="logo">☕</div>
-  <h1>مقهى الأهلاوية</h1>
-  <p>جاري فتح التطبيق...<br/>إذا لم يفتح تلقائياً اضغط الزر أدناه</p>
+  <h1 id="pageTitle">مقهى الأهلاوية</h1>
+  <p id="pageDesc">جاري فتح التطبيق...<br/>إذا لم يفتح تلقائياً اضغط الزر أدناه</p>
+
+  <div class="invite-card" id="inviteCard">
+    <div class="invite-label">كود الدعوة الخاص بك</div>
+    <div class="code-row">
+      <span class="code-text" id="inviteCodeValue"></span>
+      <button type="button" class="btn-secondary" id="copyCodeBtn">نسخ الكود</button>
+    </div>
+    <p class="invite-note">إذا لم يكن التطبيق مثبتاً: انسخ الكود، حمّل التطبيق من Google Play، ثم الصقه في خانة كود الدعوة عند التسجيل.</p>
+  </div>
+
   <a class="btn" id="openBtn" href="#">افتح التطبيق</a>
-  <p class="hint">إذا لم يكن التطبيق مثبتاً، حمّله أولاً ثم افتح الرابط مجدداً</p>
+  <a class="btn-store" id="storeBtn" href="https://play.google.com/store/apps/details?id=com.maqhaa.ahlaweya" style="display:none;">حمّل التطبيق من Google Play</a>
+  <p class="hint" id="hintText">إذا لم يكن التطبيق مثبتاً، حمّله أولاً ثم افتح الرابط مجدداً</p>
 
   <script>
     // استخراج المسار الحالي لتحويله لرابط مخصص
-    // مثال: /maqhaa-links/post/123 → maqhaa://app/post/123
+    // مثال: /maqhaa-links/post/123 -> maqhaa://app/post/123
     var path = window.location.pathname;
 
     // إزالة /maqhaa-links من بداية المسار
@@ -55,6 +124,35 @@
 
     // تحديث زر الفتح
     document.getElementById('openBtn').href = appScheme;
+
+    // إذا كان رابط دعوة: اعرض كود الدعوة بوضوح مع زر نسخ ورابط Google Play
+    var inviteMatch = cleaned.match(/^\/invite\/([A-Za-z0-9_-]{3,32})\/?$/);
+    if (inviteMatch) {
+      var code = inviteMatch[1].toUpperCase();
+      document.getElementById('pageTitle').textContent = 'تمت دعوتك إلى مقهى الأهلاوية!';
+      document.getElementById('pageDesc').textContent = 'إذا كان التطبيق مثبتاً لديك سيفتح تلقائياً بالرابط، أو استخدم الكود أدناه عند التسجيل.';
+      document.getElementById('inviteCodeValue').textContent = code;
+      document.getElementById('inviteCard').style.display = 'block';
+      document.getElementById('storeBtn').style.display = 'inline-block';
+      document.getElementById('hintText').style.display = 'none';
+
+      var copyBtn = document.getElementById('copyCodeBtn');
+      copyBtn.addEventListener('click', function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).then(function () {
+            copyBtn.textContent = 'تم النسخ ✓';
+          });
+        } else {
+          var temp = document.createElement('input');
+          temp.value = code;
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand('copy');
+          document.body.removeChild(temp);
+          copyBtn.textContent = 'تم النسخ ✓';
+        }
+      });
+    }
 
     // محاولة الفتح التلقائي
     setTimeout(function () {
