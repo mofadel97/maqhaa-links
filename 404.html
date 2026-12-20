@@ -154,6 +154,39 @@
       });
     }
 
+    // إذا كان رابط دعوة دوري صحاب: /league/CODE
+    var leagueMatch = cleaned.match(/^\/league\/([A-Za-z0-9]{6,12})\/?$/);
+    if (leagueMatch) {
+      var leagueCode = leagueMatch[1].toUpperCase();
+      document.getElementById('pageTitle').textContent = 'تحدي دوري صحاب — مقهى الأهلاوية!';
+      document.getElementById('pageDesc').textContent = 'إذا كان التطبيق مثبتاً سيفتح تلقائياً، أو انسخ الكود وانضم لدوري صحابك.';
+      var labelEl = document.querySelector('.invite-label');
+      if (labelEl) labelEl.textContent = 'كود دوري صحاب';
+      var noteEl = document.querySelector('.invite-note');
+      if (noteEl) noteEl.textContent = 'إذا لم يكن التطبيق مثبتاً: انسخ الكود، حمّل التطبيق من Google Play، وافتح توقعات الماتشات → دوري صحاب → انضم بكود.';
+      document.getElementById('inviteCodeValue').textContent = leagueCode;
+      document.getElementById('inviteCard').style.display = 'block';
+      document.getElementById('storeBtn').style.display = 'inline-block';
+      document.getElementById('hintText').style.display = 'none';
+
+      var copyLeagueBtn = document.getElementById('copyCodeBtn');
+      copyLeagueBtn.addEventListener('click', function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(leagueCode).then(function () {
+            copyLeagueBtn.textContent = 'تم النسخ ✓';
+          });
+        } else {
+          var temp = document.createElement('input');
+          temp.value = leagueCode;
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand('copy');
+          document.body.removeChild(temp);
+          copyLeagueBtn.textContent = 'تم النسخ ✓';
+        }
+      });
+    }
+
     // محاولة الفتح التلقائي
     setTimeout(function () {
       window.location.href = appScheme;
